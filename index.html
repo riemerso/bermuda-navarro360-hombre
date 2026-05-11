@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BERMUDA NAVARRO 360</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:#fff;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+.app{
+width:100vw;
+height:100dvh;
+position:relative;
+background:#fff;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.title{
+position:fixed;
+top:14px;
+left:0;
+right:0;
+text-align:center;
+z-index:20;
+pointer-events:none;
+}
+
+.title h1{
+margin:0;
+font-size:clamp(32px,7vw,58px);
+font-weight:900;
+letter-spacing:.08em;
+color:#111;
+}
+
+.hint{
+position:fixed;
+top:78px;
+left:0;
+right:0;
+text-align:center;
+font-size:12px;
+letter-spacing:.13em;
+color:#777;
+font-weight:700;
+z-index:20;
+}
+
+.viewer{
+width:100vw;
+height:100dvh;
+display:flex;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+touch-action:none;
+padding:82px 72px 112px 120px;
+}
+
+#hero{
+width:min(100%,1120px);
+height:min(100%,1120px);
+object-fit:contain;
+user-select:none;
+-webkit-user-drag:none;
+transform-origin:center center;
+transition:transform .15s ease;
+}
+
+.colors{
+position:fixed;
+top:22px;
+right:18px;
+display:flex;
+gap:10px;
+background:#fff;
+border:1px solid #eee;
+border-radius:999px;
+padding:8px;
+z-index:30;
+}
+
+.colorBtn{
+width:34px;
+height:34px;
+border-radius:50%;
+border:3px solid #fff;
+box-shadow:0 4px 12px rgba(0,0,0,.14);
+cursor:pointer;
+}
+
+.colorBtn.active{outline:3px solid #111}
+
+#beige{background:#b7a27b}
+#marino{background:#1e3557}
+#verde{background:#6f7550}
+
+.thumbs{
+position:fixed;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+display:flex;
+flex-direction:column;
+gap:10px;
+z-index:25;
+}
+
+.thumb{
+width:104px;
+height:92px;
+background:#fff;
+border:1px solid #e8e8e8;
+border-radius:14px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+gap:3px;
+font-size:8px;
+font-weight:900;
+cursor:pointer;
+}
+
+.thumb.active{outline:3px solid #111}
+
+.thumb img{
+width:78px;
+height:58px;
+object-fit:contain;
+}
+
+.controls{
+position:fixed;
+right:18px;
+top:50%;
+transform:translateY(-50%);
+display:flex;
+flex-direction:column;
+gap:12px;
+z-index:30;
+}
+
+.btn{
+width:54px;
+height:54px;
+border-radius:50%;
+border:1px solid #e8e8e8;
+background:#fff;
+font-size:22px;
+font-weight:900;
+cursor:pointer;
+}
+
+.logo{
+position:fixed;
+right:22px;
+bottom:18px;
+z-index:22;
+pointer-events:none;
+}
+
+.logo img{
+width:min(170px,26vw);
+height:auto;
+display:block;
+}
+
+@media(max-width:900px){
+.viewer{padding:76px 10px 116px 10px}
+#hero{width:96vw;height:96vw}
+
+.thumbs{
+left:0;
+right:0;
+top:auto;
+bottom:0;
+transform:none;
+flex-direction:row;
+overflow-x:auto;
+padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+background:#fff;
+border-top:1px solid #eee;
+}
+
+.thumb{min-width:86px;height:78px}
+
+.thumb img{width:66px;height:50px}
+
+.controls{right:12px}
+
+.btn{width:48px;height:48px}
+
+.logo{right:14px;bottom:108px}
+
+.logo img{width:min(145px,34vw)}
+
+.colors{top:14px;right:12px}
+
+.title h1{font-size:clamp(28px,8vw,44px)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="title">
+<h1>BERMUDA NAVARRO</h1>
+</div>
+
+<div class="hint">DESLIZÁ PARA ROTAR</div>
+
+<div class="colors">
+<button class="colorBtn active" id="beige"></button>
+<button class="colorBtn" id="marino"></button>
+<button class="colorBtn" id="verde"></button>
+</div>
+
+<div class="viewer" id="viewer">
+<img id="hero" src="beige-1.jpg">
+</div>
+
+<div class="thumbs" id="thumbs"></div>
+
+<div class="controls">
+<button class="btn" id="zoomIn">＋</button>
+<button class="btn" id="zoomOut">－</button>
+<button class="btn" id="play">▶</button>
+<button class="btn" id="reset">↻</button>
+</div>
+
+<div class="logo">
+<img src="logo-riemerso.png">
+</div>
+
+</div>
+
+<script>
+
+const variants={"Beige": ["beige-1.jpg", "beige-2.jpg", "beige-3.jpg", "beige-4.jpg", "beige-5.jpg"], "Marino": ["marino-1.jpg", "marino-2.jpg", "marino-3.jpg", "marino-4.jpg", "marino-5.jpg"], "Verde Seco": ["verde-seco-1.jpg", "verde-seco-2.jpg", "verde-seco-3.jpg", "verde-seco-4.jpg", "verde-seco-5.jpg"]};
+const labels=["FRENTE", "FRENTE LATERAL", "LATERAL", "ESPALDA LATERAL", "ESPALDA"];
+
+let color="Beige";
+let idx=0;
+let zoom=1;
+let playing=false;
+let timer=null;
+
+const hero=document.getElementById("hero");
+const thumbs=document.getElementById("thumbs");
+const viewer=document.getElementById("viewer");
+const play=document.getElementById("play");
+
+function applyZoom(){
+hero.style.transform="scale("+zoom+")";
+}
+
+function show(){
+hero.src=variants[color][idx];
+applyZoom();
+}
+
+function renderThumbs(){
+thumbs.innerHTML="";
+
+variants[color].forEach((src,i)=>{
+
+const btn=document.createElement("button");
+
+btn.className="thumb"+(i===idx?" active":"");
+
+btn.innerHTML=`
+<img src="${src}">
+<span>${labels[i]}</span>
+`;
+
+btn.onclick=()=>{
+stop();
+idx=i;
+render();
+};
+
+thumbs.appendChild(btn);
+
+});
+}
+
+function render(){
+show();
+renderThumbs();
+}
+
+function next(step=1){
+idx=(idx+step+variants[color].length)%variants[color].length;
+render();
+}
+
+function stop(){
+playing=false;
+clearInterval(timer);
+play.textContent="▶";
+}
+
+function setColor(name,id){
+stop();
+color=name;
+idx=0;
+
+document.querySelectorAll(".colorBtn").forEach(b=>b.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+
+render();
+}
+
+document.getElementById("beige").onclick=()=>setColor("Beige","beige");
+document.getElementById("marino").onclick=()=>setColor("Marino","marino");
+document.getElementById("verde").onclick=()=>setColor("Verde Seco","verde");
+
+document.getElementById("zoomIn").onclick=()=>{
+zoom=Math.min(zoom+.2,3);
+applyZoom();
+};
+
+document.getElementById("zoomOut").onclick=()=>{
+zoom=Math.max(zoom-.2,1);
+applyZoom();
+};
+
+document.getElementById("reset").onclick=()=>{
+stop();
+idx=0;
+zoom=1;
+render();
+};
+
+play.onclick=()=>{
+playing=!playing;
+
+clearInterval(timer);
+
+play.textContent=playing?"❚❚":"▶";
+
+if(playing){
+timer=setInterval(()=>next(1),700);
+}
+};
+
+let dragging=false;
+let startX=0;
+
+viewer.addEventListener("pointerdown",e=>{
+dragging=true;
+startX=e.clientX;
+stop();
+});
+
+window.addEventListener("pointerup",()=>dragging=false);
+
+window.addEventListener("pointermove",e=>{
+if(!dragging)return;
+
+const dx=e.clientX-startX;
+
+if(Math.abs(dx)>22){
+next(dx<0?1:-1);
+startX=e.clientX;
+}
+});
+
+viewer.addEventListener("wheel",e=>{
+e.preventDefault();
+
+zoom=e.deltaY<0
+?Math.min(zoom+.15,3)
+:Math.max(zoom-.15,1);
+
+applyZoom();
+
+},{passive:false});
+
+render();
+
+</script>
+
+</body>
+</html>
